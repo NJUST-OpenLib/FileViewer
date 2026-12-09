@@ -278,6 +278,7 @@ run(props.url)
 
 .bar {
   height: var(--bar-h);
+  overflow: hidden;
   flex: none;
   display: flex;
   align-items: center;
