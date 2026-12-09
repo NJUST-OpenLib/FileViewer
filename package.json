@@ -1,0 +1,30 @@
+{
+  "name": "fileviewer",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "纯前端文件预览工具，支持 PDF、Word、Excel、PPT、Markdown、代码与常见音视频格式",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "serve": "node scripts/serve.mjs 8899",
+    "samples": "node scripts/make-samples.mjs"
+  },
+  "dependencies": {
+    "docx-preview": "^0.3.5",
+    "dompurify": "^3.2.4",
+    "exceljs": "^4.4.0",
+    "highlight.js": "^11.12.0",
+    "highlightjs-line-numbers.js": "^2.9.1",
+    "marked": "^15.0.7",
+    "pdfjs-dist": "^4.8.69",
+    "pptx-preview": "^1.0.7",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "pptxgenjs": "^4.0.1",
+    "vite": "^6.0.7"
+  }
+}
