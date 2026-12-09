@@ -70,7 +70,7 @@ document.querySelector('#preview').src = src
 3. 代码高亮从 CDN 加载改为随构建产物打包，离线与内网可用。
 4. 修复了 1.x 的问题：Markdown 直接注入 HTML 导致的 XSS、扩展名带 query 时判断失败、HEAD 请求失败导致整体失败、二进制文件按文本渲染。
 5. 新增 Excel、PPT、CSV、图片、音视频、HTML 沙箱、JSON 格式化。
-6. 部署方式从"拷贝源文件"变为"构建后部署 `dist/`"，仓库附带 GitHub Pages 工作流。
+6. 部署方式从"拷贝源文件"变为"构建后部署 `dist/`"：Pages 改为 Actions 发布，推送到 main 自动构建并校验产物。
 
 ## 部署
 
@@ -78,7 +78,7 @@ document.querySelector('#preview').src = src
 
 | 场景 | 做法 |
 | --- | --- |
-| GitHub Pages | 推送后由 `.github/workflows/pages.yml` 自动构建并发布 |
+| GitHub Pages | 推送 main 后由 `.github/workflows/pages.yml` 自动构建发布，Pages 来源需设为 GitHub Actions |
 | Nginx 或对象存储 | 上传 `dist/` 目录内容 |
 | 子目录 | 无需改配置，构建使用相对路径 |
 

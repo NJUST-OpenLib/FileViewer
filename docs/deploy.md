@@ -13,13 +13,42 @@ npm run build
 
 ## GitHub Pages
 
-仓库自带 `.github/workflows/pages.yml`，推送到 `main` 后自动构建并发布。
+仓库通过 `.github/workflows/pages.yml` 发布，推送到 `main` 后自动执行：
 
-首次启用需要进入仓库 Settings，Pages 的来源选择 GitHub Actions。发布地址形如：
+1. 检出代码，按 `package-lock.json` 安装依赖。
+2. 执行 `npm run build` 生成 `dist/`。
+3. 校验 `dist/index.html`、`dist/autoview.html`、`dist/assets` 是否存在，缺失则中止。
+4. 上传产物并用 `actions/deploy-pages` 发布。
+
+### 首次启用
+
+仓库的 Pages 必须使用 Actions 作为来源，不能再用「分支 + 根目录」的旧模式，否则发布的是源码而不是构建产物，页面会白屏。
+
+在仓库 Settings 中依次选择：Pages，Build and deployment，Source 选择 GitHub Actions。也可以用 API 设置：
+
+```bash
+gh api -X PUT repos/<owner>/<repo>/pages -f build_type=workflow
+```
+
+之后每次推送都会重新构建发布，可在 Actions 页面查看运行结果。发布地址形如：
 
 ```
 https://<组织或用户名>.github.io/FileViewer/autoview.html?url=<编码地址>
 ```
+
+### 不使用 Actions 的替代方案
+
+若仓库不允许使用 Actions，可以把构建产物推到独立分支，再让 Pages 从该分支发布：
+
+```bash
+npm run build
+cd dist
+git init -b gh-pages
+git add -A && git commit -m "build"
+git push -f <仓库地址> gh-pages
+```
+
+然后在 Settings 中把 Pages 来源改为 `gh-pages` 分支根目录。此方式每次更新都需要手动执行。
 
 ## Nginx
 

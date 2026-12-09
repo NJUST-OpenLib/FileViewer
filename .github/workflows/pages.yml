@@ -19,12 +19,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+
+      - run: npm ci --no-audit --no-fund
+
       - run: npm run build
+
+      # 构建产物校验：两个入口都在才继续，避免把空目录发布出去
+      - name: 校验构建产物
+        run: |
+          test -f dist/index.html
+          test -f dist/autoview.html
+          test -d dist/assets
+          echo "构建产物校验通过"
+
+      - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
