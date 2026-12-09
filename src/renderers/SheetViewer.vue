@@ -114,7 +114,9 @@ function fitWidth() {
   if (!sheet || !el) return
   const total = sheet.colWidths.reduce((a, b) => a + b, 0) + 46
   if (!total) return
-  zoom.value = Math.min(2, Math.max(0.3, (el.clientWidth - 24) / total))
+  const measured = el.clientWidth
+  const available = measured > 200 ? measured : (window.innerWidth || 800)
+  zoom.value = Math.min(2, Math.max(0.3, (available - 24) / total))
 }
 
 onMounted(async () => {

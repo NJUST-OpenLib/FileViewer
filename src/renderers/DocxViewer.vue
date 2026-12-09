@@ -31,7 +31,9 @@ const zoomLabel = computed(() => Math.round(zoom.value * 100) + '%')
 function fitZoom() {
   const el = scroller.value
   if (!el || !baseWidth.value) return 1
-  return Math.min(2, Math.max(0.3, (el.clientWidth - 48) / baseWidth.value))
+  const measured = el.clientWidth
+  const available = measured > 200 ? measured : (window.innerWidth || 800)
+  return Math.min(2, Math.max(0.3, (available - 48) / baseWidth.value))
 }
 
 function applyZoom(value, nextMode = 'manual') {

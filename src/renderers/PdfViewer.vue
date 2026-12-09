@@ -53,7 +53,7 @@ async function renderPage(num, force = false) {
     if (destroyed) return
     const base = page.getViewport({ scale: 1 })
     rec.aspect = base.height / base.width
-    const width = rec.fitWidth ? fitWidth() : cssWidth()
+    const width = cssWidth()
     const ratio = Math.min(window.devicePixelRatio || 1, 2)
     const viewport = page.getViewport({ scale: (width / base.width) * ratio })
     const canvas = rec.canvas
@@ -79,8 +79,10 @@ async function renderPage(num, force = false) {
 
 function fitWidth() {
   const el = scroller.value
-  if (!el) return baseWidth.value
-  return Math.max(180, Math.round(el.clientWidth - 40))
+  const measured = el ? el.clientWidth : 0
+  // 首次挂载时容器宽度可能还是 0，退回窗口宽度，避免把页面渲染成最小值
+  const available = measured > 200 ? measured : (window.innerWidth || 800)
+  return Math.max(240, Math.round(available - 40))
 }
 
 function clearRendered() {
@@ -94,7 +96,7 @@ function clearRendered() {
 }
 
 function applyZoom(next, mode = 'manual') {
-  const clamped = Math.min(4, Math.max(0.25, next))
+  const clamped = Math.min(2, Math.max(0.25, next))
   if (Math.abs(clamped - scale.value) < 0.001) return
   const el = scroller.value
   const anchorPage = current.value
@@ -115,6 +117,11 @@ function applyZoom(next, mode = 'manual') {
   observeVisible()
 }
 
+function applyFit() {
+  const next = Math.min(2, Math.max(0.25, fitWidth() / baseWidth.value))
+  applyZoom(next, 'fit')
+}
+
 function zoomIn() {
   applyZoom(scale.value * 1.2)
 }
@@ -124,8 +131,7 @@ function zoomOut() {
 }
 
 function zoomFit() {
-  const target = Math.min(2, fitWidth() / baseWidth.value)
-  applyZoom(target, 'fit')
+  applyFit()
 }
 
 function goTo(num) {
@@ -225,6 +231,8 @@ onMounted(async () => {
     resizeObs = new ResizeObserver(onResize)
     resizeObs.observe(el)
     renderPage(1)
+    requestAnimationFrame(applyFit)
+    setTimeout(applyFit, 240)
     window.addEventListener('keydown', onKey)
   } catch (err) {
     status.value = 'error'
@@ -246,10 +254,7 @@ let resizeObs = null
 function onResize() {
   clearTimeout(resizeTimer)
   resizeTimer = setTimeout(() => {
-    if (zoomMode.value === 'fit') {
-      const next = Math.min(2, Math.max(0.25, fitWidth() / baseWidth.value))
-      if (Math.abs(next - scale.value) > 0.01) applyZoom(next, 'fit')
-    }
+    if (zoomMode.value === 'fit') applyFit()
   }, 120)
 }
 
