@@ -15,6 +15,7 @@ src/lib/fetchFile.js       下载、进度、代理回退、缓存、文本解�
 src/lib/cellFormat.js      Excel 单元格取值与样式转换
 src/lib/csv.js             CSV 解析
 src/lib/config.js          运行时配置
+src/lib/bridge.js          iframe 通信协议
 ```
 
 ## 入口判定
@@ -25,6 +26,20 @@ src/lib/config.js          运行时配置
 2. 其余路径进入首页。
 
 不使用前端路由，因此静态托管不需要任何路径重写规则。
+
+## PDF 渲染结构
+
+每一页由三层组成：
+
+1. canvas：按 devicePixelRatio 渲染位图，最多 2 倍。
+2. 文本层：读取 `getTextContent` 的文字项，按变换矩阵定位透明 span，用于选中与复制。
+3. 高亮层：搜索结果用 CSS Highlight API 建立 Range，不修改 DOM 结构。
+
+页面按需渲染，缩放时作废渲染令牌并重渲染可见页，避免把结果画进已被重置的 canvas。
+
+## 嵌入通信
+
+`src/lib/bridge.js` 收拢所有 postMessage 逻辑：预览页在就绪与状态变化时向父页面广播，父页面通过 `command` 消息控制视图。预览页只接受 `window.parent` 发来的消息，且动作必须在白名单内。协议细节见 [embed.md](embed.md)。
 
 ## 数据流
 

@@ -3,11 +3,13 @@ import { ref, computed, shallowRef, defineAsyncComponent, onBeforeUnmount } from
 import { loadFile, LoadError, normalizeUrl, nameFromUrl, makeBlobUrl } from '../lib/fetchFile.js'
 import { detectType } from '../lib/detect.js'
 import { humanSize, humanTime } from '../lib/format.js'
+import { onCommand, notifyReady, notifyError } from '../lib/bridge.js'
 
 const props = defineProps({
   url: { type: String, default: '' },
   name: { type: String, default: '' },
-  proxy: { type: String, default: '' }
+  proxy: { type: String, default: '' },
+  embed: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['home', 'open'])
@@ -114,10 +116,12 @@ async function run(url, { useCache = true } = {}) {
     }
     state.value = 'ready'
     document.title = name + ' - 文件预览'
+    notifyReady({ name, kind: type.kind, label: type.label, size: res.size })
   } catch (err) {
     if (err && err.code === 'cancelled') return
     error.value = err instanceof LoadError ? err : new LoadError('读取失败', 'unknown', String(err))
     state.value = 'error'
+    notifyError({ message: error.value.message, code: error.value.code })
   }
 }
 
@@ -161,18 +165,24 @@ function submitInput() {
   emit('open', url)
 }
 
+const offCommand = onCommand((action) => {
+  if (action === 'download') download()
+  else if (action === 'reload') reload()
+})
+
 onBeforeUnmount(() => {
   if (controller) controller.abort()
   clearTimeout(toastTimer)
+  offCommand()
 })
 
 run(props.url)
 </script>
 
 <template>
-  <div class="preview">
+  <div class="preview" :class="{ embed }">
     <header class="bar">
-      <button class="home-btn" type="button" title="返回首页" @click="emit('home')">
+      <button v-if="!embed" class="home-btn" type="button" title="返回首页" @click="emit('home')">
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
           <path
             d="M3 9.5 10 3l7 6.5V17a1 1 0 0 1-1 1h-4v-5H10v5H5a1 1 0 0 1-1-1z"
@@ -558,14 +568,49 @@ code {
   opacity: 0;
 }
 
-@media (max-width: 640px) {
+.embed .bar {
+  height: 44px;
+}
+
+@media (max-width: 720px) {
   .act-more {
     display: none;
   }
 
   .bar {
-    padding: 0 8px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .name {
+    font-size: 13px;
+  }
+
+  .meta {
     gap: 6px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-btn {
+    display: none;
+  }
+
+  .bar {
+    height: 42px;
+    padding: 0 8px;
+  }
+
+  .actions .primary {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .meta .proxy-tag,
+  .meta span:nth-child(3) {
+    display: none;
   }
 }
 </style>

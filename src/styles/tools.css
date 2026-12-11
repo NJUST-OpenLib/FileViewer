@@ -1,11 +1,14 @@
 .tools {
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
+  max-width: calc(100vw - 24px);
   padding: 5px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -25,6 +28,11 @@
   color: var(--text);
 }
 
+.tools button.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .tools .value {
   min-width: 54px;
   text-align: center;
@@ -42,9 +50,40 @@
   flex: none;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .tools {
-    right: 10px;
-    bottom: 10px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    max-width: none;
+    gap: 1px;
+    padding: 4px;
+  }
+
+  .tools button {
+    min-width: 26px;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .tools .value {
+    min-width: 44px;
+    font-size: 11px;
+  }
+
+  .tools .sep {
+    height: 16px;
+    margin: 0 2px;
+  }
+}
+
+@media (max-width: 420px) {
+  .tools button {
+    padding: 0 5px;
+  }
+
+  .tools .sep {
+    display: none;
   }
 }

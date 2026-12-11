@@ -48,7 +48,7 @@ document.querySelector('#preview').src = src
 
 | 类型 | 扩展名 | 渲染方式 | 能力 |
 | --- | --- | --- | --- |
-| PDF | pdf | pdf.js canvas | 分页、缩放、适应宽度、按需渲染、方向键翻页 |
+| PDF | pdf | pdf.js canvas | 分页、缩放、适应宽度、文本选中、页内搜索、目录与缩略图 |
 | Word | docx, docm, dotx | docx-preview | 分页、页眉页脚、表格与段落样式 |
 | Excel | xlsx, xlsm, xltx | exceljs | 多工作表、合并单元格、字体颜色、数字格式、冻结表头 |
 | PPT | pptx, pptm, potx | pptx-preview | 逐页渲染，文本、图片、表格、形状 |
@@ -71,6 +71,16 @@ document.querySelector('#preview').src = src
 4. 修复了 1.x 的问题：Markdown 直接注入 HTML 导致的 XSS、扩展名带 query 时判断失败、HEAD 请求失败导致整体失败、二进制文件按文本渲染。
 5. 新增 Excel、PPT、CSV、图片、音视频、HTML 沙箱、JSON 格式化。
 6. 部署方式从"拷贝源文件"变为"构建后部署 `dist/`"：Pages 改为 Actions 发布，推送到 main 自动构建并校验产物。
+
+## 嵌入
+
+预览页可以直接 iframe 嵌入，并与父页面双向通信：
+
+```html
+<iframe src="https://example.com/autoview.html?embed=1&url=<编码地址>" style="width:100%;height:80vh;border:0"></iframe>
+```
+
+父页面可发送翻页、跳页、缩放、搜索等命令，预览页回传页码与搜索结果。协议见 [docs/embed.md](docs/embed.md)，演示页见 `examples/embed.html`。
 
 ## 部署
 
@@ -100,7 +110,8 @@ docs/                        使用、格式、部署、排错、架构文档
 
 ## 文档索引
 
-- [docs/usage.md](docs/usage.md) 调用方式、参数、iframe 嵌入
+- [docs/usage.md](docs/usage.md) 调用方式与界面操作
+- [docs/embed.md](docs/embed.md) iframe 嵌入、postMessage 协议、sandbox 配置
 - [docs/formats.md](docs/formats.md) 格式矩阵、识别顺序、各渲染器限制
 - [docs/deploy.md](docs/deploy.md) 部署与缓存配置
 - [docs/troubleshooting.md](docs/troubleshooting.md) 跨域、404、解析失败排查

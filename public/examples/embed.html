@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FileViewer 嵌入示例</title>
+    <style>
+      :root {
+        --line: #dfe3ea;
+        --text: #1b1e24;
+        --dim: #5d6470;
+        --accent: #2f6feb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background: #f5f6f8;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 6px;
+      }
+      p.note {
+        margin: 0 0 16px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      code {
+        background: #eaedf2;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 12.5px;
+      }
+      .panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .panel button {
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--text);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .panel button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .frames {
+        display: grid;
+        grid-template-columns: 376px 768px minmax(420px, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+      .frame {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .frame h2 {
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--dim);
+        border-bottom: 1px solid var(--line);
+        background: #fafbfc;
+      }
+      .frame iframe {
+        display: block;
+        width: 100%;
+        height: 460px;
+        border: 0;
+      }
+      .log {
+        margin-top: 16px;
+        background: #0d1117;
+        color: #c9d1d9;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        height: 150px;
+        overflow: auto;
+      }
+      .log b {
+        color: #7ee787;
+        font-weight: 500;
+      }
+      @media (max-width: 1280px) {
+        .frames {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>FileViewer 嵌入示例</h1>
+    <p class="note">
+      三个 iframe 使用同一个预览地址，宽度分别为 376、768 与自适应。下方按钮通过
+      <code>postMessage</code> 向第一个 iframe 发送命令，右侧日志显示预览页回传的状态。
+    </p>
+
+    <div class="panel">
+      <button data-action="prev">上一页</button>
+      <button data-action="next">下一页</button>
+      <button data-action="goto" data-page="3">跳到第 3 页</button>
+      <button data-action="zoom" data-delta="1">放大</button>
+      <button data-action="zoom" data-delta="-1">缩小</button>
+      <button data-action="fit">适应宽度</button>
+      <button data-action="search" data-query="the">搜索 the</button>
+      <button data-action="clearSearch">清除搜索</button>
+      <button data-action="toggleOutline">切换目录</button>
+      <button data-action="download">下载</button>
+    </div>
+
+    <div class="frames">
+      <div class="frame">
+        <h2>376 px</h2>
+        <iframe id="f1" title="窄屏预览"></iframe>
+      </div>
+      <div class="frame">
+        <h2>768 px</h2>
+        <iframe id="f2" title="中屏预览"></iframe>
+      </div>
+      <div class="frame">
+        <h2>自适应</h2>
+        <iframe id="f3" title="宽屏预览"></iframe>
+      </div>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <script>
+      const target =
+        'https://cdn.jsdelivr.net/gh/mozilla/pdf.js@master/test/pdfs/basicapi.pdf'
+      const src = '../autoview.html?embed=1&url=' + encodeURIComponent(target)
+
+      const frames = [1, 2, 3].map((n) => document.getElementById('f' + n))
+      frames.forEach((frame) => {
+        frame.src = src
+      })
+
+      const log = document.getElementById('log')
+
+      function write(text) {
+        const line = document.createElement('div')
+        line.innerHTML = text
+        log.prepend(line)
+      }
+
+      window.addEventListener('message', (event) => {
+        const data = event.data
+        if (!data || data.source !== 'fileviewer') return
+        if (data.type === 'state') {
+          write(
+            `<b>state</b> 第 ${data.payload.page} / ${data.payload.pages} 页，缩放 ${Math.round(
+              data.payload.zoom * 100
+            )}%，匹配 ${data.payload.matches || 0} 处`
+          )
+        } else if (data.type === 'ready') {
+          write(`<b>ready</b> ${data.payload.name}（${data.payload.label}）`)
+        } else if (data.type === 'error') {
+          write(`<b>error</b> ${data.payload.message}`)
+        }
+      })
+
+      document.querySelector('.panel').addEventListener('click', (event) => {
+        const button = event.target.closest('button')
+        if (!button) return
+        const message = {
+          source: 'fileviewer',
+          type: 'command',
+          action: button.dataset.action,
+          payload: {}
+        }
+        if (button.dataset.page) message.payload.page = Number(button.dataset.page)
+        if (button.dataset.delta) message.payload.delta = Number(button.dataset.delta)
+        if (button.dataset.query) message.payload.query = button.dataset.query
+        frames[0].contentWindow.postMessage(message, '*')
+        write(`<b>send</b> ${message.action}`)
+      })
+    </script>
+  </body>
+</html>

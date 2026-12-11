@@ -13,7 +13,7 @@
 
 | 类型 | 扩展名 | 渲染器 | 数据来源 | 说明 |
 | --- | --- | --- | --- | --- |
-| PDF | pdf | PdfViewer | 下载字节 | canvas 逐页渲染，按需加载，最多渲染 300 页 |
+| PDF | pdf | PdfViewer | 下载字节 | canvas 逐页渲染，文本层可选中复制，页内搜索，目录与缩略图，最多渲染 300 页 |
 | Word | docx docm dotx | DocxViewer | 下载字节 | docx-preview 渲染为分页 HTML |
 | Excel | xlsx xlsm xltx | SheetViewer | 下载字节 | exceljs 解析，最多显示 500 行 40 列 |
 | PPT | pptx pptm potx | PptxViewer | 下载字节 | pptx-preview 逐页渲染 |
@@ -45,8 +45,11 @@
 
 ### PDF
 
-1. 未接入文本层，无法选中文字与页内搜索。需要时在 `PdfViewer.vue` 中增加 `TextLayer`。
-2. 扫描件按位图渲染，清晰度受原始分辨率限制。
+1. 文本层由 pdf.js 的文字项自行定位，个别 PDF 的选中范围可能与视觉位置有偏差。
+2. 页内搜索依赖 CSS Highlight API，Chrome 105、Safari 17.2 及以上支持高亮；不支持时仍可定位到页，但不显示高亮。
+3. 搜索最多扫描前 200 页，结果上限 500 处。
+4. 页缩略图按需渲染，首屏不会一次性生成全部缩略图。
+5. 扫描件按位图渲染，清晰度受原始分辨率限制。
 
 ### Word
 

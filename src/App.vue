@@ -12,7 +12,8 @@ function readRoute() {
     mode: isPreview ? 'preview' : 'home',
     url: params.get('url') || '',
     name: params.get('name') || '',
-    proxy: params.get('proxy') || ''
+    proxy: params.get('proxy') || '',
+    embed: params.get('embed') === '1' || params.get('embed') === 'true'
   }
 }
 
@@ -36,6 +37,7 @@ const isHome = computed(() => route.value.mode === 'home')
     :url="route.url"
     :name="route.name"
     :proxy="route.proxy"
+    :embed="route.embed"
     @home="goHome"
     @open="open"
   />
